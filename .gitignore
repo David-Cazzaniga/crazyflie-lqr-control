@@ -1,0 +1,22 @@
+﻿# MATLAB
+*.asv
+*.m~
+slprj/
+*.autosave
+*.slxc
+
+# C/C++
+*.o
+*.out
+*.exe
+build/
+*.bin
+*.elf
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

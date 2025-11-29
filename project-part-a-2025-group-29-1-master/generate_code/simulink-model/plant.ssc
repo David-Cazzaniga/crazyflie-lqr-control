@@ -1,0 +1,97 @@
+component plant
+%Plant of quadrocopter
+
+inputs
+   ctrl={[0;0;0;0],'N'}; %Thrust:left
+end
+
+outputs
+    pos = {[0;0;0],'m'};       %Position:right
+    v   = {[0;0;0], 'm/s' };   %Velocity:right
+    a   = {[0;0;0], 'm/s^2' }; %Acceleration:right
+    
+    angle = {[0;0;0],'rad'};   %Angle:right
+    w     = {[0;0;0],'rad/s'}; %Angular velocity:right
+end
+
+parameters
+    m = {0.027,'kg'};       %Mass
+    g = {9.81,'m/s^2'};     %Gravity
+    d = {0.046,'m'};        %Arm length
+    lift = {1.9796e-9,'N/(rad/s)^2'}; %Lift constant
+    drag = {2.5383e-11,'N*m/(rad/s)^2'};%Drag constant
+    F = {0.25,'N*s/m'}      %Air friction coefficient
+end
+
+parameters(Access=private)    
+    %Moment of inertia matrix
+    Jx = {1.1463e-5,'kg*m^2'};
+    Jy = {1.6993e-5,'kg*m^2'};
+    Jz = {2.9944e-5,'kg*m^2'};
+    J = [Jx,0,0;0,Jy,0;0,0,Jz];
+end
+
+variables(Access=private)    
+    % Add time variant variables here
+    rot_speed = {zeros(4,1), 'rad/s'};
+    T = {0, 'N'};
+    
+    R_x = {eye(3,3), '1'};
+    R_y = {eye(3,3), '1'};
+    R_z = {eye(3,3), '1'};
+    R_b2w = {eye(3,3), '1'};
+    w_b = {[0;0;0],'rad/s'};
+
+    phi = {0, 'rad'};
+    theta = {0, 'rad'};
+    psi = {0, 'rad'};
+    R_angleder = {eye(3,3), '1'};
+
+    torque_vect = {zeros(3,1), 'N*m'};
+    t_x = {0,'N*m'};
+    t_y = {0,'N*m'};
+    t_z = {0,'N*m'};
+end
+
+equations
+
+    % Add all equations here
+    % D'Alambert translational dynamics
+    m*a == [0 0 -m*g]' + R_b2w*[0 0 T]'-F*v;
+    a == 0;
+    pos.der == v;
+    
+    T == sum(ctrl);
+    %ctrl == lift*(rot_speed.^2);
+    rot_speed == sqrt(abs(ctrl)/lift);
+
+    % Rotational dynamics
+    J*w_b.der == -cross(w_b,J*w_b)+torque_vect;
+
+    torque_vect == [t_x t_y t_z]';
+    t_x == d/sqrt(2)*lift*(-rot_speed(1)^2-rot_speed(2)^2+rot_speed(3)^2+rot_speed(4)^2);
+    t_y == d/sqrt(2)*lift*(-rot_speed(1)^2-rot_speed(4)^2+rot_speed(2)^2+rot_speed(3)^2);
+    t_z == drag*(-rot_speed(1)^2-rot_speed(3)^2+rot_speed(2)^2+rot_speed(4)^2);
+
+    angle == [phi theta psi]';
+
+    R_x  == [1 0        0; 
+             0 cos(phi) -sin(phi);
+             0 sin(phi) cos(phi)];
+    R_y  == [cos(theta)  0 sin(theta);
+             0           1 0;
+             -sin(theta) 0 cos(theta)];
+    R_z  == [cos(psi) -sin(psi) 0;
+             sin(psi)  cos(psi) 0;
+             0         0        1];
+    R_b2w == R_z*R_y*R_x;
+    
+    % Body to world coords
+    w == R_b2w*w_b;
+
+    R_angleder == [1         0            sin(theta)
+                   0  cos(phi)  -cos(theta)*sin(phi)
+                   0  sin(phi)   cos(phi)*cos(theta)];
+    w_b == R_angleder*angle.der;
+end
+end

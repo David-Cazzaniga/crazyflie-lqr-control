@@ -1,0 +1,7 @@
+﻿-IC:\BitcrazeSharedFolder\project-part-a-2025-group-29-1\generate_code\simulink-model
+-IC:\BitcrazeSharedFolder\project-part-a-2025-group-29-1\generate_code\simulink-model\crazyflie_ert_rtw
+-I"C:\Program Files\MATLAB\R2024b\extern\include"
+-I"C:\Program Files\MATLAB\R2024b\simulink\include"
+-I"C:\Program Files\MATLAB\R2024b\rtw\c\src"
+-I"C:\Program Files\MATLAB\R2024b\rtw\c\src\ext_mode\common"
+-I"C:\Program Files\MATLAB\R2024b\rtw\c\ert"
